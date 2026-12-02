@@ -1,0 +1,29 @@
+import Link from 'next/link';
+import Image from 'next/image';
+import { TYPES, fmtKES, waLink, carMsg } from '@/lib/config';
+
+export default function CarCard({ car: c, wa }) {
+  const sold = c.status === 'sold';
+  const specs = [c.year, c.mileage ? `${Number(c.mileage).toLocaleString('en-KE')} km` : '', c.fuel, c.transmission].filter(Boolean).join(' · ');
+  const label = sold ? 'SOLD' : TYPES[c.type];
+  return (
+    <article className={`card${sold ? ' sold' : ''}`}>
+      <Link href={`/cars/${c.slug}`} className="cimg">
+        {c.images?.[0]
+          ? <Image src={c.images[0]} alt={c.title} fill sizes="(max-width:640px) 100vw,(max-width:1100px) 50vw,25vw" />
+          : <span className="noimg">Photo coming soon</span>}
+        {label && <span className={`badge${sold ? ' red' : ''}`}>{label}</span>}
+      </Link>
+      <div className="cbody">
+        <h3><Link href={`/cars/${c.slug}`}>{c.title}</Link></h3>
+        {specs && <p className="specs">{specs}</p>}
+        {c.description && <p className="cdesc">{c.description}</p>}
+        <div className="cfoot">
+          <strong>{fmtKES(c.price)}</strong>
+          {sold ? <span className="btn sold-btn">Sold</span>
+            : <a className="btn wa sm" href={waLink(wa, carMsg(c))} target="_blank" rel="noopener">Inquire on WhatsApp</a>}
+        </div>
+      </div>
+    </article>
+  );
+}

@@ -1,0 +1,6 @@
+node_modules
+.next
+.env*
+!.env.local.example
+.old-*
+.DS_Store
