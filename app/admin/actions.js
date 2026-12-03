@@ -2,16 +2,16 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase-server';
+import { getUserInfo } from '@/lib/auth';
 
 const txt = (fd, k) => String(fd.get(k) || '').trim() || null;
 const int = (fd, k) => { const x = parseInt(String(fd.get(k) || '').replace(/[^0-9]/g, ''), 10); return Number.isFinite(x) ? x : null; };
 const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
 
 async function guard() {
-  const sb = await createClient();
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) redirect('/admin/login');
-  return sb;
+  const { user, isAdmin } = await getUserInfo();
+  if (!user || !isAdmin) redirect('/admin/login');
+  return await createClient();
 }
 const refresh = () => { revalidatePath('/', 'layout'); };
 

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { login } from '../actions';
 
 export default async function Login({ searchParams }) {
@@ -9,8 +10,10 @@ export default async function Login({ searchParams }) {
         <label>Email<input name="email" type="email" required autoComplete="username" /></label>
         <label>Password<input name="password" type="password" required autoComplete="current-password" /></label>
         {sp.error && <p className="notice err">Wrong email or password.</p>}
+        {sp.denied && <p className="notice err">This account is not an admin. Customers can log in from the main site.</p>}
         <button className="btn block">Log in</button>
       </form>
+      <p className="muted" style={{ marginTop: 14, fontSize: 14 }}>Customer? <Link href="/login" style={{ textDecoration: 'underline' }}>Login here</Link></p>
     </div>
   );
 }

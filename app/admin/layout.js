@@ -1,13 +1,12 @@
 import Link from 'next/link';
-import { createClient } from '@/lib/supabase-server';
+import { getUserInfo } from '@/lib/auth';
 import { logout } from './actions';
 
 export const metadata = { title: 'Admin', robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }) {
-  const sb = await createClient();
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return <div className="adlogin">{children}</div>;
+  const { isAdmin } = await getUserInfo();
+  if (!isAdmin) return <div className="adlogin">{children}</div>;
   return (
     <div className="ad">
       <aside className="adnav">
