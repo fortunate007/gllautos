@@ -255,3 +255,30 @@ body{background:#EEF1F6}
 .authtabs a{text-align:center;padding:10px;border-radius:9px;font-weight:700;font-size:14px;color:var(--mute)}.authtabs a.on{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 @media(min-width:900px){.zc{padding:46px 0 26px}.zinfo h2{font-size:42px}.zprice{font-size:34px}.gauge{width:150px}}
 @media(prefers-reduced-motion:reduce){.marq-track,.road,.zc::after,.zprice{animation:none!important}.rv{opacity:1;transform:none}}
+/* light backdrop (patch 5) */
+:root{--aur1:rgba(226,190,122,.32);--aur2:rgba(122,162,238,.26);--aur3:rgba(255,176,156,.20);--aur4:rgba(146,214,203,.22)}
+body{background:#F6F7FB}
+body::before{content:'';position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;will-change:transform;
+  background:
+    radial-gradient(40vmax 40vmax at 12% 8%,var(--aur1),transparent 60%),
+    radial-gradient(46vmax 46vmax at 92% 12%,var(--aur2),transparent 62%),
+    radial-gradient(42vmax 42vmax at 70% 95%,var(--aur3),transparent 60%),
+    radial-gradient(38vmax 38vmax at 6% 88%,var(--aur4),transparent 60%);
+  animation:aurora 28s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate3d(3vmax,-2vmax,0) rotate(6deg) scale(1.06)}}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(14,26,43,.10) 1px,transparent 1.3px);background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
+.zc{padding-bottom:58px}
+.find{position:relative;z-index:4;margin-top:-32px}
+.fpanel{background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid rgba(181,138,60,.28);box-shadow:0 22px 55px -26px rgba(14,26,43,.45)}
+.card{box-shadow:0 14px 34px -22px rgba(14,26,43,.5)}
+.inv-head h2::after{content:'';display:block;width:52px;height:3px;margin-top:8px;border-radius:3px;
+  background:linear-gradient(90deg,#B58A3C,#F1D58A)}
+.phero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0E1A2B,#16273F 60%,#1d3556)}
+.phero::after{content:'';position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(226,190,122,.38),transparent 65%)}
+.phero .wrap{position:relative;z-index:1}
+@media(min-width:900px){.zc{padding:46px 0 72px}.find{margin-top:-40px}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
