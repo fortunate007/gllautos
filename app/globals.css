@@ -326,3 +326,29 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
 .adnav a{color:var(--mute)}
 .adnav a:hover{color:var(--gold)}
 @media(min-width:900px){.adnav{border-bottom:0;border-right:1px solid var(--line)}}
+/* japan focus (patch 6) */
+.jp-intro{position:relative;z-index:2;padding:4px 0 22px}
+.jp-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:#9C7529;background:rgba(255,255,255,.85);border:1px solid rgba(181,138,60,.32);
+  padding:6px 12px;border-radius:99px}
+.jp-intro h1{font-size:30px;margin:14px 0 8px;color:var(--navy)}
+.jp-intro p{color:var(--mute);max-width:620px;margin-bottom:16px}
+.jp-cta{display:flex;flex-wrap:wrap;gap:10px}
+.hero-fallback{padding:40px 0;text-align:left}.hero-fallback .jp-intro{padding-bottom:0}
+.jp-process{padding:30px 16px 8px}.jp-process h2{font-size:26px;margin-bottom:16px}
+.jp-steps{display:grid;gap:14px;grid-template-columns:1fr}
+.jp-step{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 18px;
+  box-shadow:0 14px 34px -24px rgba(14,26,43,.45);transition:transform .3s,box-shadow .3s}
+.jp-step:hover{transform:translateY(-5px);box-shadow:0 20px 40px -22px rgba(14,26,43,.5)}
+.jp-step .num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;margin-bottom:12px;
+  background:linear-gradient(135deg,#B58A3C,#E2BE7A);color:#fff;font-weight:800}
+.jp-step h3{font-size:19px;margin-bottom:6px}.jp-step p{color:var(--mute);font-size:15px}
+.jp-quote{display:grid;gap:22px;grid-template-columns:1fr;padding:34px 16px;align-items:start}
+.jp-quote h2{font-size:28px;margin:12px 0 8px}
+.jp-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.jp-list li{padding-left:26px;position:relative;font-weight:600}
+.jp-list li::before{content:'';position:absolute;left:0;top:6px;width:12px;height:12px;border-radius:50%;
+  background:linear-gradient(135deg,#B58A3C,#E2BE7A)}
+@media(min-width:700px){.jp-steps{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.jp-intro h1{font-size:46px;max-width:760px}.jp-steps{grid-template-columns:repeat(4,1fr)}
+  .jp-quote{grid-template-columns:1.1fr 1fr;gap:40px}}

@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { TYPES, fmtKES, waLink, carMsg, specRows } from '@/lib/config';
 
-export default function Carousel({ cars, ms, wa }) {
+export default function Carousel({ cars, ms, wa, children }) {
   const [list, setList] = useState(cars);
   const [i, setI] = useState(0);
   const [tick, setTick] = useState(0);
@@ -42,6 +42,7 @@ export default function Carousel({ cars, ms, wa }) {
   return (
     <section className="zc" aria-label="Featured cars" ref={ref} onMouseMove={move} onMouseLeave={leave}>
       <div className="wrap">
+        {children}
         <div className="zcard" onTouchStart={(e) => setX0(e.touches[0].clientX)} onTouchEnd={touchEnd}>
           <div className="zslides">
             {list.map((c, k) => (

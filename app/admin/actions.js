@@ -18,7 +18,7 @@ const refresh = () => { revalidatePath('/', 'layout'); };
 export async function login(fd) {
   const sb = await createClient();
   const { error } = await sb.auth.signInWithPassword({ email: String(fd.get('email') || ''), password: String(fd.get('password') || '') });
-  if (error) redirect('/admin/login?error=1');
+  if (error) redirect('/admin/login?error=' + encodeURIComponent(error.message.slice(0, 120)));
   redirect('/admin');
 }
 

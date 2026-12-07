@@ -7,8 +7,8 @@ const play = Playfair_Display({ subsets: ['latin'], variable: '--font-play', dis
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'GLL Motors | Cars for sale and imports in Kenya', template: '%s | GLL Motors' },
-  description: 'Quality cars, great value. Browse cars in stock in Kenya or let GLL Motors import your next car from Japan, the UK and beyond.',
+  title: { default: 'GLL Motors | Japan Car Imports to Kenya and Cars for Sale', template: '%s | GLL Motors' },
+  description: 'Import your next car directly from Japan with GLL Motors. We source, inspect, ship, clear and register it for you. Start with a 20% deposit. Cars in stock in Kenya too.',
   openGraph: { siteName: 'GLL Motors', type: 'website', locale: 'en_KE' },
 };
 

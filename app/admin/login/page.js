@@ -9,7 +9,7 @@ export default async function Login({ searchParams }) {
       <form action={login} className="form">
         <label>Email<input name="email" type="email" required autoComplete="username" /></label>
         <label>Password<input name="password" type="password" required autoComplete="current-password" /></label>
-        {sp.error && <p className="notice err">Wrong email or password.</p>}
+        {sp.error && <p className="notice err">{sp.error === '1' ? 'Wrong email or password.' : sp.error}</p>}
         {sp.denied && <p className="notice err">This account is not an admin. Customers can log in from the main site.</p>}
         <button className="btn block">Log in</button>
       </form>
