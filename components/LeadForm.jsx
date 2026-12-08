@@ -18,8 +18,8 @@ export default function LeadForm({ kind, fields = [], carId = '', button = 'Send
       {fields.map((f) => (
         <label key={f.name}>{f.label}
           {f.options
-            ? <select name={f.name}><option value="">Select</option>{f.options.map((o) => <option key={o}>{o}</option>)}</select>
-            : <input name={f.name} placeholder={f.placeholder || ''} />}
+            ? <select name={f.name} defaultValue={f.value || ''}><option value="">Select</option>{f.options.map((o) => <option key={o}>{o}</option>)}</select>
+            : <input name={f.name} placeholder={f.placeholder || ''} defaultValue={f.value || ''} />}
         </label>
       ))}
       <label>Message<textarea name="message" rows={4} /></label>

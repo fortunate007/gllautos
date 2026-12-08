@@ -352,3 +352,24 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
 @media(min-width:700px){.jp-steps{grid-template-columns:1fr 1fr}}
 @media(min-width:900px){.jp-intro h1{font-size:46px;max-width:760px}.jp-steps{grid-template-columns:repeat(4,1fr)}
   .jp-quote{grid-template-columns:1.1fr 1fr;gap:40px}}
+/* import focus (patch 7) */
+.imp{padding:34px 16px 6px}
+.imp-head{margin-bottom:18px}.imp-head h2{font-size:30px;margin:12px 0 6px}.imp-head p{color:var(--mute);max-width:660px}
+.imp-grid{display:grid;gap:14px;grid-template-columns:1fr}
+.jp-country{position:relative;display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:18px;padding:20px 18px;box-shadow:0 14px 34px -24px rgba(14,26,43,.45);
+  transition:transform .3s,box-shadow .3s,border-color .3s}
+.jp-country:hover{transform:translateY(-5px);border-color:#E2BE7A;box-shadow:0 22px 44px -22px rgba(14,26,43,.5)}
+.jp-country .cc{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#EEF1F6;
+  color:var(--navy);font:800 14px ui-monospace,Menlo,monospace;letter-spacing:.05em}
+.jp-country h3{font-size:20px}
+.jp-country p{color:var(--mute);font-size:15px;flex:1}
+.jp-country .go{color:#9C7529;font-weight:700;font-size:14px}
+.jp-country .tag{align-self:flex-start;background:var(--navy);color:#E2BE7A;font-size:11px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px}
+.jp-country.main{background:linear-gradient(145deg,#FFFFFF,#F7EBD0 70%);border-color:rgba(181,138,60,.5);padding:26px 22px}
+.jp-country.main h3{font-size:30px}
+.jp-country.main p{font-size:17px;color:#3a4256}
+@media(min-width:640px){.imp-grid{grid-template-columns:1fr 1fr}.jp-country.main{grid-column:span 2}}
+@media(min-width:1000px){.imp-grid{grid-template-columns:repeat(4,1fr)}.jp-country.main{grid-column:span 2;grid-row:span 2}
+  .jp-country:nth-last-child(-n+2){grid-column:span 2}}
