@@ -373,3 +373,26 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
 @media(min-width:640px){.imp-grid{grid-template-columns:1fr 1fr}.jp-country.main{grid-column:span 2}}
 @media(min-width:1000px){.imp-grid{grid-template-columns:repeat(4,1fr)}.jp-country.main{grid-column:span 2;grid-row:span 2}
   .jp-country:nth-last-child(-n+2){grid-column:span 2}}
+/* import polish (patch 8) */
+.anchor{display:block;position:relative;top:-90px;visibility:hidden}
+.jp-hero{display:grid;gap:22px;align-items:center;grid-template-columns:1fr}
+.jp-hero .jp-intro{padding:0}
+.route{margin:0;position:relative}
+.route svg{display:block;width:100%;height:auto;border-radius:26px;box-shadow:0 26px 60px -30px rgba(14,26,43,.5)}
+.r-t{font:700 14px var(--font-inter),sans-serif;fill:#0E1A2B}
+.r-s{font:500 11px var(--font-inter),sans-serif;fill:#5E6B7F}
+.r-sea{fill:none;stroke:url(#rg);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 9;animation:rdash 1.6s linear infinite}
+@keyframes rdash{to{stroke-dashoffset:-22}}
+.r-road{fill:none;stroke:#0E1A2B;stroke-width:3;stroke-linecap:round;stroke-dasharray:7 7}
+.r-ping{transform-box:fill-box;transform-origin:center;animation:rping 2.2s ease-out infinite}
+@keyframes rping{0%{transform:scale(.7);opacity:.65}100%{transform:scale(2.4);opacity:0}}
+.r-cap{display:flex;justify-content:space-between;gap:6px;margin-top:10px;font-size:12px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.r-cap span:first-child{color:#BC002D}.r-cap span:last-child{color:#9C7529}
+.jp-step{z-index:1}
+.hero-fallback .jp-hero{padding:0}
+@media(min-width:960px){.jp-hero{grid-template-columns:1.05fr .95fr;gap:40px}.jp-hero .jp-intro h1{font-size:40px}}
+@media(min-width:1200px){.jp-hero .jp-intro h1{font-size:44px}}
+@media(min-width:900px){.jp-steps::before{content:'';position:absolute;left:6%;right:6%;top:38px;height:2px;
+  background:repeating-linear-gradient(90deg,#B58A3C 0 8px,transparent 8px 16px);opacity:.55}}
+@media(prefers-reduced-motion:reduce){.r-sea,.r-ping{animation:none}}

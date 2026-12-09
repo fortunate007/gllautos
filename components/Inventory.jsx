@@ -11,7 +11,7 @@ export default async function Inventory({ sp, s }) {
   const filtered = Object.keys(sp).some((k) => k !== 'page' && sp[k]);
   return (
     <section className="wrap inventory" id="inventory">
-      <div className="inv-head"><h2>{filtered ? 'Search results' : 'Vehicle inventory'}</h2><span className="muted">{total} found</span></div>
+      <div className="inv-head"><h2>{filtered ? 'Search results' : 'Cars available now'}</h2><span className="muted">{total} found</span></div>
       {cars.length ? <ResultsView cars={cars} wa={s.whatsapp} favs={favs} /> : (
         <div className="empty">
           <h3>No cars match these conditions</h3>

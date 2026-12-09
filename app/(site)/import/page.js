@@ -1,6 +1,7 @@
 import PageHero from '@/components/PageHero';
 import LeadForm from '@/components/LeadForm';
 import Flag from '@/components/Flag';
+import RouteArt from '@/components/RouteArt';
 import ImportCountries from '@/components/ImportCountries';
 import ImportSteps from '@/components/ImportSteps';
 import { COUNTRY_OPTIONS } from '@/lib/import-data';
@@ -14,16 +15,16 @@ export default async function ImportPage({ searchParams }) {
   const from = typeof sp.from === 'string' && COUNTRY_OPTIONS.includes(sp.from) ? sp.from : 'Japan';
   return (
     <>
-      <PageHero title="Import With Us" text="Cars imported to Kenya from Japan, the UK, Thailand, the UAE and more. We find it, check it, ship it, clear it and register it. Start with a 20% deposit." />
+      <PageHero title="Import a Car to Kenya" text="From Japan, the UK, Thailand, the UAE and more. We find it, check it, ship it, clear it and register it. Start with a 20% deposit." />
       <section className="wrap imp">
-        <div className="imp-head"><h2>Where we import from</h2><p>Japan is our main source. Pick a country to start your quote.</p></div>
-        <ImportCountries />
+        <div className="jp-hero"><div className="imp-head"><h2>Where we import from</h2><p>Japan is our main source. Pick a country to start your quote.</p></div><RouteArt /></div>
+        <ImportCountries base="/import" />
       </section>
       <section className="wrap jp-process"><h2>How importing works</h2><ImportSteps /></section>
       <section className="wrap jp-quote" id="quote">
         <div>
           <span className="jp-eyebrow"><Flag /> Free quotation</span>
-          <h2>Request your import quote</h2>
+          <h2>Request your quote</h2>
           <p className="muted">We reply with what is available, the full landed cost, including shipping, duty and fees, and the timeline.</p>
           <ul className="jp-list"><li>Start with a 20% deposit</li><li>We handle shipping, clearing and registration</li><li>Prefer to talk? Message us on WhatsApp</li></ul>
         </div>

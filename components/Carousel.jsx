@@ -52,7 +52,7 @@ export default function Carousel({ cars, ms, wa, children }) {
                   <span className="plate"><b>KE</b>{TYPES[c.type] || 'CAR'}</span>
                 </Link>
                 <div className="zinfo">
-                  <span className="zk">Featured car</span>
+                  <span className="zk">{[c.year, c.make].filter(Boolean).join(' · ') || 'Car'}</span>
                   <h2><Link href={`/cars/${c.slug}`}>{c.title}</Link></h2>
                   <div className="zprice">{fmtKES(c.price)}</div>
                   <dl className="dl">{specRows(c).map(([l, v]) => <div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}</dl>

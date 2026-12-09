@@ -6,6 +6,7 @@ import Marquee from '@/components/Marquee';
 import Reveal from '@/components/Reveal';
 import LeadForm from '@/components/LeadForm';
 import Flag from '@/components/Flag';
+import RouteArt from '@/components/RouteArt';
 import ImportCountries from '@/components/ImportCountries';
 import ImportSteps from '@/components/ImportSteps';
 import { getSettings, getFeatured, getFacets, isConfigured } from '@/lib/db';
@@ -21,17 +22,21 @@ const Ico = ({ children }) => (
 );
 
 export default async function Home({ searchParams }) {
-  const sp = flat(await searchParams);
+  const { from, ...sp } = flat(await searchParams);
+  const country = COUNTRY_OPTIONS.includes(from) ? from : 'Japan';
   const [s, featured, facets] = await Promise.all([getSettings(), getFeatured(), getFacets()]);
   const intro = (
-    <div className="jp-intro">
-      <span className="jp-eyebrow"><Flag /> Car imports to Kenya, mainly from Japan</span>
-      <h1>Your next car, imported straight from Japan</h1>
-      <p>We import from Japan, the UK, Thailand, the UAE and more. We find, inspect, ship and clear it for you. Start with a 20% deposit.</p>
-      <div className="jp-cta">
-        <Link className="btn" href="/import">Import With Us</Link>
-        <a className="btn wa" href={waLink(s.whatsapp, 'Hello GLL Motors, I want to import a car.')} target="_blank" rel="noopener">Chat on WhatsApp</a>
+    <div className="jp-hero">
+      <div className="jp-intro">
+        <span className="jp-eyebrow"><Flag /> Car imports to Kenya, mainly from Japan</span>
+        <h1>Your next car, imported straight from Japan</h1>
+        <p>We also bring cars in from the UK, Thailand, the UAE and more. We find, inspect, ship and clear it for you. Start with a 20% deposit.</p>
+        <div className="jp-cta">
+          <a className="btn" href="#quote">Get a free quote</a>
+          <a className="btn wa" href={waLink(s.whatsapp, 'Hello GLL Motors, I want to import a car.')} target="_blank" rel="noopener">Chat on WhatsApp</a>
+        </div>
       </div>
+      <RouteArt />
     </div>
   );
   return (
@@ -43,11 +48,11 @@ export default async function Home({ searchParams }) {
 
       <Reveal as="section" className="wrap imp">
         <div className="imp-head">
-          <span className="jp-eyebrow"><Flag /> Import With Us</span>
-          <h2>Import your car from Japan and beyond</h2>
-          <p>Japan is our main source, and we also bring cars into Kenya from every major market. Pick a country to start your quote.</p>
+          <span className="jp-eyebrow"><Flag /> Where we source</span>
+          <h2>Japan first, and every major market</h2>
+          <p>Japan is our main source. We also bring cars into Kenya from the markets below. Pick a country to start your quote.</p>
         </div>
-        <ImportCountries />
+        <ImportCountries base="/" />
       </Reveal>
       <Reveal as="section" className="wrap jp-process">
         <h2>How an import works</h2>
@@ -55,13 +60,14 @@ export default async function Home({ searchParams }) {
       </Reveal>
       <Reveal as="section" className="wrap jp-quote">
         <div>
+          <span id="quote" className="anchor" />
           <span className="jp-eyebrow"><Flag /> Free quotation</span>
           <h2>Tell us the car you want</h2>
           <p className="muted">Share the country, the model and your budget. We reply with what is available, the full landed cost and the timeline.</p>
           <ul className="jp-list"><li>Start with a 20% deposit</li><li>We handle shipping, clearing and registration</li><li>One team from the port abroad to your door</li></ul>
         </div>
-        <div className="side"><LeadForm kind="import" button="Request my quote" fields={[
-          { name: 'country', label: 'Import from', options: COUNTRY_OPTIONS, value: 'Japan' },
+        <div className="side"><LeadForm key={country} kind="import" button="Request my quote" fields={[
+          { name: 'country', label: 'Import from', options: COUNTRY_OPTIONS, value: country },
           { name: 'car', label: 'Car you want', placeholder: 'e.g. 2020 Toyota Harrier' },
           { name: 'budget', label: 'Budget (KES)', placeholder: 'e.g. 3,500,000' },
         ]} /></div>
@@ -70,11 +76,6 @@ export default async function Home({ searchParams }) {
       <SearchPanel facets={facets} sp={sp} />
       <Marquee makes={japanFirst(facets.makes)} />
       <div className="road" aria-hidden="true" />
-      <Reveal as="section" className="seo"><div className="wrap" style={{ padding: 0 }}>
-        <h2>Car imports to Kenya and cars for sale</h2>
-        <p>Import the car you want from Japan, the UK, Thailand, the UAE and more, or choose from the cars we already have in Kenya. Message us on WhatsApp to confirm availability, book a viewing or get a full quotation.</p>
-        <div className="links"><Link href="/import">Import With Us</Link><Link href="/?type=direct_import#find">Direct import cars</Link><Link href="/?type=in_stock#find">Cars in stock</Link><Link href="/sell">Sell your car</Link></div>
-      </div></Reveal>
       <Inventory sp={sp} s={s} />
       <Reveal as="section" className="why"><div className="wrap">
         <h2>Why buyers import with GLL Motors</h2>
@@ -86,9 +87,9 @@ export default async function Home({ searchParams }) {
         </div>
       </div></Reveal>
       <Reveal as="section" className="wrap cta"><div className="ctabox">
-        <h2>Ready to import?</h2>
+        <h2>Ready when you are</h2>
         <p>Tell us the model and your budget and we will do the rest.</p>
-        <Link className="btn" href="/import">Import With Us</Link>
+        <a className="btn" href="#quote">Start my import</a>
       </div></Reveal>
     </>
   );
