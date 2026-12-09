@@ -40,7 +40,7 @@ export default function Carousel({ cars, ms, wa, children }) {
   const leave = () => { const el = ref.current; if (!el) return; ['--rx', '--ry'].forEach((p) => el.style.setProperty(p, '0deg')); };
 
   return (
-    <section className="zc" aria-label="Featured cars" ref={ref} onMouseMove={move} onMouseLeave={leave}>
+    <section className="zc" aria-label="Cars on offer" ref={ref} onMouseMove={move} onMouseLeave={leave}>
       <div className="wrap">
         {children}
         <div className="zcard" onTouchStart={(e) => setX0(e.touches[0].clientX)} onTouchEnd={touchEnd}>

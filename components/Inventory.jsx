@@ -16,7 +16,7 @@ export default async function Inventory({ sp, s }) {
         <div className="empty">
           <h3>No cars match these conditions</h3>
           <p className="muted" style={{ margin: '8px 0 16px' }}>Try fewer filters, or let us import exactly what you want.</p>
-          <Link className="btn" href="/import">Import With Us</Link>
+          <Link className="btn" href="/import#quote">Get a free quote</Link>
         </div>
       )}
       <Pagination page={page} pages={pages} sp={sp} />
