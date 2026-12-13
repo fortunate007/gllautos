@@ -12,6 +12,8 @@ export const metadata = {
   openGraph: { siteName: 'GLL Motors', type: 'website', locale: 'en_KE' },
 };
 
+export const viewport = { themeColor: '#D61F26' };
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable} ${play.variable}`}>
