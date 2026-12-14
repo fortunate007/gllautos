@@ -9,9 +9,11 @@ import Flag from '@/components/Flag';
 import RouteArt from '@/components/RouteArt';
 import ImportCountries from '@/components/ImportCountries';
 import ImportSteps from '@/components/ImportSteps';
-import { getSettings, getFeatured, getFacets, isConfigured } from '@/lib/db';
+import { getSettings, getFeatured, getFacets, getOffers, isConfigured } from '@/lib/db';
 import { waLink } from '@/lib/config';
 import { COUNTRY_OPTIONS } from '@/lib/import-data';
+import OffersStrip from '@/components/OffersStrip';
+import DutyCalculator from '@/components/DutyCalculator';
 
 const flat = (sp) => Object.fromEntries(Object.entries(sp).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
 const JAPANESE = ['toyota', 'nissan', 'mazda', 'subaru', 'honda', 'mitsubishi', 'lexus', 'isuzu', 'suzuki', 'daihatsu'];
@@ -24,7 +26,7 @@ const Ico = ({ children }) => (
 export default async function Home({ searchParams }) {
   const { from, ...sp } = flat(await searchParams);
   const country = COUNTRY_OPTIONS.includes(from) ? from : 'Japan';
-  const [s, featured, facets] = await Promise.all([getSettings(), getFeatured(), getFacets()]);
+  const [s, featured, facets, offers] = await Promise.all([getSettings(), getFeatured(), getFacets(), getOffers()]);
   const intro = (
     <div className="jp-hero">
       <div className="jp-intro">
@@ -45,6 +47,8 @@ export default async function Home({ searchParams }) {
       {featured.length
         ? <Carousel cars={featured} ms={Math.max(800, Number(s.banner_seconds || 1.5) * 1000)} wa={s.whatsapp}>{intro}</Carousel>
         : <section className="hero-fallback"><div className="wrap">{intro}</div></section>}
+
+      <OffersStrip offers={offers} wa={s.whatsapp} />
 
       <Reveal as="section" className="wrap imp">
         <div className="imp-head">
@@ -91,6 +95,7 @@ export default async function Home({ searchParams }) {
         <p>Tell us the model and your budget and we will do the rest.</p>
         <a className="btn" href="#quote">Start my import</a>
       </div></Reveal>
+      <div className="wrap"><DutyCalculator /></div>
     </>
   );
 }

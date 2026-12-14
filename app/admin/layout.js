@@ -14,6 +14,9 @@ export default async function AdminLayout({ children }) {
         <Link href="/admin">Cars</Link>
         <Link href="/admin/cars/new">Add car</Link>
         <Link href="/admin/leads">Leads</Link>
+        <Link href="/admin/posts">Blog posts</Link>
+        <Link href="/admin/offers">Offers</Link>
+        <Link href="/admin/admins">Admins</Link>
         <Link href="/admin/settings">Settings</Link>
         <Link href="/" target="_blank">View site</Link>
         <form action={logout}><button className="mini">Log out</button></form>

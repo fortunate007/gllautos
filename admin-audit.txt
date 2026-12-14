@@ -1,0 +1,492 @@
+=== ROUTES ===
+app/(site)/about/page.js
+app/(site)/account/page.js
+app/(site)/blog/[slug]/page.js
+app/(site)/blog/page.js
+app/(site)/cars/[slug]/page.js
+app/(site)/contact/page.js
+app/(site)/import/page.js
+app/(site)/layout.js
+app/(site)/login/page.js
+app/(site)/page.js
+app/(site)/sell/page.js
+app/(site)/services/page.js
+app/admin/cars/[id]/page.js
+app/admin/cars/new/page.js
+app/admin/layout.js
+app/admin/leads/page.js
+app/admin/login/page.js
+app/admin/page.js
+app/admin/settings/page.js
+app/duty-calculator/page.js
+app/layout.js
+
+=== COMPONENTS / LIB ===
+components:
+CarBreakdown.js
+CarCard.jsx
+CarForm.jsx
+Carousel.jsx
+DeleteButton.jsx
+DutyBreakdownTable.js
+DutyCalculator.js
+FavButton.jsx
+Flag.jsx
+Footer.jsx
+Gallery.jsx
+Header.jsx
+ImportCountries.jsx
+ImportSteps.jsx
+Inventory.jsx
+LeadForm.jsx
+Marquee.jsx
+PageHero.jsx
+Pagination.jsx
+ResultsView.jsx
+Reveal.jsx
+RouteArt.jsx
+ScrollRoad.jsx
+SearchPanel.jsx
+
+lib:
+auth.js
+config.js
+db.js
+duty.js
+import-data.js
+supabase-browser.js
+supabase-server.js
+
+=== SUPABASE FOLDER ===
+supabase/migration-2.sql
+supabase/schema.sql
+supabase/seed.sql
+
+=== SQL / SCHEMA FILES ===
+--- supabase/migration-2.sql ---
+-- Roles: only people listed in "admins" can manage cars. Everyone else who signs up is a customer.
+create table if not exists public.admins (user_id uuid primary key references auth.users(id) on delete cascade);
+alter table public.admins enable row level security;
+drop policy if exists "admins read self" on public.admins;
+create policy "admins read self" on public.admins for select to authenticated using (user_id = auth.uid());
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where user_id = auth.uid())
+$$;
+
+-- every account that exists today was created by you, so they become admins
+insert into public.admins (user_id) select id from auth.users on conflict do nothing;
+
+drop policy if exists "cars admin all" on public.cars;
+create policy "cars admin all" on public.cars for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "leads admin all" on public.leads;
+create policy "leads admin all" on public.leads for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "settings admin all" on public.site_settings;
+create policy "settings admin all" on public.site_settings for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "posts admin all" on public.posts;
+create policy "posts admin all" on public.posts for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "cars files insert" on storage.objects;
+create policy "cars files insert" on storage.objects for insert to authenticated with check (bucket_id = 'cars' and public.is_admin());
+drop policy if exists "cars files update" on storage.objects;
+create policy "cars files update" on storage.objects for update to authenticated using (bucket_id = 'cars' and public.is_admin());
+drop policy if exists "cars files delete" on storage.objects;
+create policy "cars files delete" on storage.objects for delete to authenticated using (bucket_id = 'cars' and public.is_admin());
+
+-- Saved cars for customers
+create table if not exists public.favorites (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  car_id uuid not null references public.cars(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, car_id)
+);
+alter table public.favorites enable row level security;
+drop policy if exists "fav own select" on public.favorites;
+create policy "fav own select" on public.favorites for select to authenticated using (user_id = auth.uid());
+drop policy if exists "fav own insert" on public.favorites;
+create policy "fav own insert" on public.favorites for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "fav own delete" on public.favorites;
+create policy "fav own delete" on public.favorites for delete to authenticated using (user_id = auth.uid());
+
+--- supabase/schema.sql ---
+create table if not exists public.cars (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null,
+  make text, model text,
+  year int, price bigint, mileage int, engine_cc int, seats int,
+  fuel text, transmission text, color text, location text,
+  type text not null default 'in_stock',
+  description text,
+  status text not null default 'available' check (status in ('available','sold','hidden')),
+  featured boolean not null default false,
+  images text[] not null default '{}',
+  created_at timestamptz not null default now()
+);
+create index if not exists cars_status_idx on public.cars (status, created_at desc);
+create index if not exists cars_make_idx on public.cars (make);
+
+create table if not exists public.leads (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null default 'inquiry',
+  name text not null, phone text not null, email text, message text,
+  car_id uuid references public.cars(id) on delete set null,
+  extra jsonb not null default '{}',
+  status text not null default 'new',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.site_settings (id int primary key, data jsonb not null default '{}');
+insert into public.site_settings (id, data) values (1, '{}') on conflict (id) do nothing;
+
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null, title text not null, excerpt text, body text, cover text,
+  published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.cars enable row level security;
+alter table public.leads enable row level security;
+alter table public.site_settings enable row level security;
+alter table public.posts enable row level security;
+
+create policy "cars public read" on public.cars for select using (status in ('available','sold'));
+create policy "cars admin all" on public.cars for all to authenticated using (true) with check (true);
+create policy "leads public insert" on public.leads for insert to anon, authenticated with check (true);
+create policy "leads admin all" on public.leads for all to authenticated using (true) with check (true);
+create policy "settings public read" on public.site_settings for select using (true);
+create policy "settings admin all" on public.site_settings for all to authenticated using (true) with check (true);
+create policy "posts public read" on public.posts for select using (published = true);
+create policy "posts admin all" on public.posts for all to authenticated using (true) with check (true);
+
+insert into storage.buckets (id, name, public) values ('cars', 'cars', true) on conflict (id) do nothing;
+create policy "cars files read" on storage.objects for select using (bucket_id = 'cars');
+create policy "cars files insert" on storage.objects for insert to authenticated with check (bucket_id = 'cars');
+create policy "cars files update" on storage.objects for update to authenticated using (bucket_id = 'cars');
+create policy "cars files delete" on storage.objects for delete to authenticated using (bucket_id = 'cars');
+
+--- supabase/seed.sql ---
+-- Sample cars so the site is not empty. Replace them from /admin.
+insert into public.cars (slug, title, make, model, year, price, mileage, engine_cc, seats, fuel, transmission, color, location, type, description, featured) values
+('2018-mazda-axela-hatchback', '2018 Mazda Axela Hatchback', 'Mazda', 'Axela', 2018, 1950000, 83000, 1500, 5, 'Petrol', 'Automatic', 'White', 'Nairobi', 'in_stock', 'Clean, well-kept compact hatchback with low running costs. Ready for viewing.', true),
+('2019-caterpillar-314fcr', '2019 Caterpillar 314FCR CAT Machinery', 'Caterpillar', '314FCR', 2019, 11900000, null, null, 1, 'Diesel', 'Automatic', 'Yellow', 'Nairobi', 'foreign_used', 'Reliable excavator for construction and earth-moving projects.', false),
+('2020-mercedes-benz-gle-350d', '2020 Mercedes-Benz GLE 350d', 'Mercedes-Benz', 'GLE 350d', 2020, 4900000, 45000, 2987, 5, 'Diesel', 'Automatic', 'Black', 'Nairobi', 'direct_import', 'Premium SUV with a refined diesel engine and a full-spec interior.', true),
+('2019-toyota-land-cruiser-prado', '2019 Toyota Land Cruiser Prado', 'Toyota', 'Land Cruiser Prado', 2019, 7800000, 38000, 2755, 7, 'Diesel', 'Automatic', 'Black', 'Mombasa', 'direct_import', 'Seven-seat 4x4 built for Kenyan roads. Inspected before shipping.', true),
+('2017-subaru-forester', '2017 Subaru Forester', 'Subaru', 'Forester', 2017, 2450000, 71000, 2000, 5, 'Petrol', 'CVT', 'Grey', 'Nairobi', 'in_stock', 'Symmetrical all-wheel drive, comfortable and practical.', false),
+('2019-nissan-x-trail', '2019 Nissan X-Trail', 'Nissan', 'X-Trail', 2019, 3100000, 52000, 2000, 7, 'Petrol', 'CVT', 'Silver', 'Nairobi', 'foreign_used', 'Family SUV with a spacious cabin and good fuel economy.', false)
+on conflict (slug) do nothing;
+
+
+=== TABLES USED IN CODE ===
+     14 .from('cars')
+      5 .from('favorites')
+      4 .from('leads')
+      2 .from('site_settings')
+      2 .from('posts')
+      2 .from('admins')
+
+=== STORAGE BUCKETS USED ===
+      2 storage.from('cars')
+
+=== ENV VAR NAMES (values hidden) ===
+
+=== middleware.js ===
+import { NextResponse } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
+
+export async function middleware(request) {
+  const u = process.env.NEXT_PUBLIC_SUPABASE_URL || '', k = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const ok = /^https?:\/\//.test(u) && !/YOUR-/i.test(u + k) && k.length > 20;
+  const path = request.nextUrl.pathname;
+  const adminArea = path.startsWith('/admin') && path !== '/admin/login';
+  const toLogin = (denied) => { const url = request.nextUrl.clone(); url.pathname = '/admin/login'; url.search = denied ? '?denied=1' : ''; return NextResponse.redirect(url); };
+
+  if (!ok) return adminArea ? NextResponse.redirect(new URL('/', request.url)) : NextResponse.next();
+  const hasAuth = request.cookies.getAll().some((c) => c.name.startsWith('sb-'));
+  if (!hasAuth) return adminArea ? toLogin() : NextResponse.next();
+
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(u, k, {
+    cookies: {
+      getAll() { return request.cookies.getAll(); },
+      setAll(list) {
+        list.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+  const { data: { user } } = await supabase.auth.getUser();
+  if (adminArea) {
+    if (!user) return toLogin();
+    const { data } = await supabase.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+    if (!data) return toLogin(true);
+  }
+  return response;
+}
+
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js)$).*)'] };
+
+=== EXISTING ADMIN FILES ===
+--- app/admin/actions.js ---
+'use server';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { createClient } from '@/lib/supabase-server';
+import { getUserInfo } from '@/lib/auth';
+
+const txt = (fd, k) => String(fd.get(k) || '').trim() || null;
+const int = (fd, k) => { const x = parseInt(String(fd.get(k) || '').replace(/[^0-9]/g, ''), 10); return Number.isFinite(x) ? x : null; };
+const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
+
+async function guard() {
+  const { user, isAdmin } = await getUserInfo();
+  if (!user || !isAdmin) redirect('/admin/login');
+  return await createClient();
+}
+const refresh = () => { revalidatePath('/', 'layout'); };
+
+export async function login(fd) {
+  const sb = await createClient();
+  const { error } = await sb.auth.signInWithPassword({ email: String(fd.get('email') || ''), password: String(fd.get('password') || '') });
+  if (error) redirect('/admin/login?error=' + encodeURIComponent(error.message.slice(0, 120)));
+  redirect('/admin');
+}
+
+export async function logout() {
+  const sb = await createClient();
+  await sb.auth.signOut();
+  redirect('/admin/login');
+}
+
+export async function carAction(fd) {
+  const sb = await guard();
+  const id = String(fd.get('id') || ''); const d = String(fd.get('do') || '');
+  const set = { sold: { status: 'sold' }, avail: { status: 'available' }, hide: { status: 'hidden' }, show: { status: 'available' }, feature: { featured: true }, unfeature: { featured: false } }[d];
+  if (set) await sb.from('cars').update(set).eq('id', id);
+  if (d === 'delete') await sb.from('cars').delete().eq('id', id);
+  refresh();
+}
+
+export async function saveCar(fd) {
+  const sb = await guard();
+  let images = [];
+  try { images = JSON.parse(String(fd.get('images') || '[]')).filter((u) => typeof u === 'string'); } catch {}
+  const title = txt(fd, 'title');
+  if (!title) redirect('/admin');
+  const row = {
+    title, make: txt(fd, 'make'), model: txt(fd, 'model'), year: int(fd, 'year'), price: int(fd, 'price'), mileage: int(fd, 'mileage'),
+    engine_cc: int(fd, 'engine_cc'), seats: int(fd, 'seats'), color: txt(fd, 'color'), fuel: txt(fd, 'fuel'), transmission: txt(fd, 'transmission'),
+    location: txt(fd, 'location'), type: txt(fd, 'type') || 'in_stock', status: txt(fd, 'status') || 'available',
+    featured: fd.get('featured') === '1', description: txt(fd, 'description'), images,
+  };
+  const id = txt(fd, 'id');
+  if (id) await sb.from('cars').update(row).eq('id', id);
+  else await sb.from('cars').insert({ ...row, slug: `${slugify(title)}-${Math.random().toString(36).slice(2, 6)}` });
+  refresh();
+  redirect('/admin');
+}
+
+export async function updateLead(fd) {
+  const sb = await guard();
+  await sb.from('leads').update({ status: String(fd.get('status') || 'new') }).eq('id', String(fd.get('id') || ''));
+  revalidatePath('/admin/leads');
+}
+export async function deleteLead(fd) {
+  const sb = await guard();
+  await sb.from('leads').delete().eq('id', String(fd.get('id') || ''));
+  revalidatePath('/admin/leads');
+}
+
+export async function saveSettings(fd) {
+  const sb = await guard();
+  const data = {};
+  for (const k of ['name', 'tagline', 'phone', 'email', 'address', 'hours', 'logo_url', 'facebook', 'instagram', 'tiktok', 'x', 'linkedin']) { const v = txt(fd, k); if (v) data[k] = v; }
+  const wa = String(fd.get('whatsapp') || '').replace(/\D/g, ''); if (wa) data.whatsapp = wa;
+  const sec = parseFloat(String(fd.get('banner_seconds') || '')); if (Number.isFinite(sec)) data.banner_seconds = Math.min(15, Math.max(0.8, sec));
+  await sb.from('site_settings').upsert({ id: 1, data });
+  refresh();
+  redirect('/admin/settings?saved=1');
+}
+
+--- app/admin/cars/[id]/page.js ---
+import { notFound } from 'next/navigation';
+import CarForm from '@/components/CarForm';
+import { createClient } from '@/lib/supabase-server';
+
+export default async function EditCar({ params }) {
+  const { id } = await params;
+  const sb = await createClient();
+  const { data: car } = await sb.from('cars').select('*').eq('id', id).maybeSingle();
+  if (!car) notFound();
+  return (<><h1>Edit car</h1><CarForm car={car} /></>);
+}
+
+--- app/admin/cars/new/page.js ---
+import CarForm from '@/components/CarForm';
+export default function NewCar() { return (<><h1>Add a car</h1><CarForm /></>); }
+
+--- app/admin/layout.js ---
+import Link from 'next/link';
+import { getUserInfo } from '@/lib/auth';
+import { logout } from './actions';
+
+export const metadata = { title: 'Admin', robots: { index: false, follow: false } };
+
+export default async function AdminLayout({ children }) {
+  const { isAdmin } = await getUserInfo();
+  if (!isAdmin) return <div className="adlogin">{children}</div>;
+  return (
+    <div className="ad">
+      <aside className="adnav">
+        <strong>GLL Admin</strong>
+        <Link href="/admin">Cars</Link>
+        <Link href="/admin/cars/new">Add car</Link>
+        <Link href="/admin/leads">Leads</Link>
+        <Link href="/admin/settings">Settings</Link>
+        <Link href="/" target="_blank">View site</Link>
+        <form action={logout}><button className="mini">Log out</button></form>
+      </aside>
+      <div className="admain">{children}</div>
+    </div>
+  );
+}
+
+--- app/admin/leads/page.js ---
+import { createClient } from '@/lib/supabase-server';
+import { updateLead, deleteLead } from '../actions';
+import DeleteButton from '@/components/DeleteButton';
+
+export default async function Leads() {
+  const sb = await createClient();
+  const { data } = await sb.from('leads').select('*, cars(title)').order('created_at', { ascending: false }).limit(300);
+  const leads = data || [];
+  return (
+    <>
+      <h1>Leads</h1>
+      {leads.length === 0 && <p className="muted">No enquiries yet.</p>}
+      <div className="scroll"><table className="tbl">
+        <thead><tr><th>Date</th><th>Type</th><th>Contact</th><th>Details</th><th>Status</th><th /></tr></thead>
+        <tbody>{leads.map((l) => (
+          <tr key={l.id}>
+            <td>{new Date(l.created_at).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+            <td><span className="chip">{l.kind}</span></td>
+            <td><strong>{l.name}</strong><br /><a href={`https://wa.me/${l.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener">{l.phone}</a>{l.email && <><br />{l.email}</>}</td>
+            <td>{l.cars?.title && <><strong>{l.cars.title}</strong><br /></>}{l.message}{Object.entries(l.extra || {}).map(([k, v]) => <div key={k} className="muted" style={{ fontSize: 13 }}>{k}: {v}</div>)}</td>
+            <td><form action={updateLead} style={{ display: 'flex', gap: 6 }}><input type="hidden" name="id" value={l.id} />
+              <select name="status" defaultValue={l.status} style={{ minHeight: 34 }}><option value="new">new</option><option value="contacted">contacted</option><option value="closed">closed</option></select>
+              <button className="mini">Save</button></form></td>
+            <td><form action={deleteLead}><input type="hidden" name="id" value={l.id} /><DeleteButton message="Delete this lead?" label="×" /></form></td>
+          </tr>
+        ))}</tbody>
+      </table></div>
+    </>
+  );
+}
+
+--- app/admin/login/page.js ---
+import Link from 'next/link';
+import { login } from '../actions';
+
+export default async function Login({ searchParams }) {
+  const sp = await searchParams;
+  return (
+    <div className="adbox">
+      <h1>Admin login</h1>
+      <form action={login} className="form">
+        <label>Email<input name="email" type="email" required autoComplete="username" /></label>
+        <label>Password<input name="password" type="password" required autoComplete="current-password" /></label>
+        {sp.error && <p className="notice err">{sp.error === '1' ? 'Wrong email or password.' : sp.error}</p>}
+        {sp.denied && <p className="notice err">This account is not an admin. Customers can log in from the main site.</p>}
+        <button className="btn block">Log in</button>
+      </form>
+      <p className="muted" style={{ marginTop: 14, fontSize: 14 }}>Customer? <Link href="/login" style={{ textDecoration: 'underline' }}>Login here</Link></p>
+    </div>
+  );
+}
+
+--- app/admin/page.js ---
+import Link from 'next/link';
+import { createClient } from '@/lib/supabase-server';
+import { carAction } from './actions';
+import DeleteButton from '@/components/DeleteButton';
+import { fmtKES, TYPES } from '@/lib/config';
+
+function Act({ id, d, label }) {
+  return <form action={carAction}><input type="hidden" name="id" value={id} /><input type="hidden" name="do" value={d} /><button className="mini">{label}</button></form>;
+}
+
+export default async function Admin({ searchParams }) {
+  const sp = await searchParams;
+  const sb = await createClient();
+  let q = sb.from('cars').select('*').order('created_at', { ascending: false }).limit(300);
+  if (sp.q) q = q.ilike('title', `%${String(sp.q).replace(/[%,()]/g, ' ')}%`);
+  const { data } = await q;
+  const cars = data || [];
+  const sold = cars.filter((c) => c.status === 'sold').length, hidden = cars.filter((c) => c.status === 'hidden').length;
+  return (
+    <>
+      <h1>Cars</h1>
+      <div className="stats">
+        <div className="stat"><b>{cars.length - sold - hidden}</b><span>Available</span></div>
+        <div className="stat"><b>{sold}</b><span>Sold</span></div>
+        <div className="stat"><b>{hidden}</b><span>Hidden</span></div>
+        <div className="stat"><b>{cars.length}</b><span>Total</span></div>
+      </div>
+      <div className="tools">
+        <Link className="btn sm" href="/admin/cars/new">+ Add car</Link>
+        <form><input name="q" defaultValue={sp.q || ''} placeholder="Find a car by name" /><button className="btn sm">Find</button></form>
+      </div>
+      {cars.map((c) => (
+        <div className="acar" key={c.id}>
+          {c.images?.[0] ? <img src={c.images[0]} alt="" /> : <img alt="" />}
+          <div>
+            <strong>{c.title}</strong><br /><span className="muted" style={{ fontSize: 14 }}>{fmtKES(c.price)}</span><br />
+            <span className={`chip ${c.status === 'available' ? 'g' : c.status === 'sold' ? 'r' : ''}`}>{c.status}</span>
+            {c.featured && <span className="chip y">featured</span>}<span className="chip">{TYPES[c.type] || c.type}</span>
+          </div>
+          <div className="ops">
+            <Link className="mini" href={`/admin/cars/${c.id}`}>Edit</Link>
+            {c.status === 'sold' ? <Act id={c.id} d="avail" label="Mark available" /> : <Act id={c.id} d="sold" label="Mark sold" />}
+            {c.featured ? <Act id={c.id} d="unfeature" label="Unfeature" /> : <Act id={c.id} d="feature" label="Feature" />}
+            {c.status === 'hidden' ? <Act id={c.id} d="show" label="Publish" /> : <Act id={c.id} d="hide" label="Hide" />}
+            <form action={carAction}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="do" value="delete" /><DeleteButton message="Delete this car permanently?" /></form>
+          </div>
+        </div>
+      ))}
+      {cars.length === 0 && <p className="muted">No cars yet. Click “Add car”.</p>}
+    </>
+  );
+}
+
+--- app/admin/settings/page.js ---
+import { getSettings } from '@/lib/db';
+import { saveSettings } from '../actions';
+
+export default async function Settings({ searchParams }) {
+  const sp = await searchParams;
+  const s = await getSettings();
+  const F = ({ k, label, type = 'text' }) => <label>{label}<input name={k} type={type} defaultValue={s[k] ?? ''} /></label>;
+  return (
+    <>
+      <h1>Site settings</h1>
+      {sp.saved && <p className="notice ok" style={{ marginBottom: 12 }}>Saved.</p>}
+      <form action={saveSettings} className="form adform">
+        <div className="g2">
+          <F k="name" label="Business name" /><F k="tagline" label="Tagline" />
+          <F k="phone" label="Phone shown on the site" /><F k="whatsapp" label="WhatsApp number (digits, with country code)" />
+          <F k="email" label="Email" /><F k="banner_seconds" label="Banner speed (seconds per car, 0.8 to 15)" type="number" />
+          <F k="address" label="Address" /><F k="hours" label="Opening hours" />
+          <F k="logo_url" label="Logo image address (URL)" />
+          <F k="facebook" label="Facebook link" /><F k="instagram" label="Instagram link" />
+          <F k="tiktok" label="TikTok link" /><F k="x" label="X (Twitter) link" /><F k="linkedin" label="LinkedIn link" />
+        </div>
+        <button className="btn block">Save settings</button>
+      </form>
+      <p className="muted" style={{ marginTop: 12, maxWidth: 620 }}>Tip: to change the logo, upload it in Supabase Storage (cars bucket) or any image host, then paste its address above.</p>
+    </>
+  );
+}
+

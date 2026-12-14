@@ -4,3 +4,4 @@ node_modules
 !.env.local.example
 .old-*
 .DS_Store
+.backup-admin/

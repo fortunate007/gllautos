@@ -5,6 +5,7 @@ import RouteArt from '@/components/RouteArt';
 import ImportCountries from '@/components/ImportCountries';
 import ImportSteps from '@/components/ImportSteps';
 import { COUNTRY_OPTIONS } from '@/lib/import-data';
+import DutyCalculator from '@/components/DutyCalculator';
 export const metadata = {
   title: 'Import a car to Kenya from Japan, the UK and more',
   description: 'Import your next car to Kenya with GLL Motors, mainly from Japan and also the UK, Thailand and the UAE. Start with a 20% deposit.',
@@ -34,6 +35,7 @@ export default async function ImportPage({ searchParams }) {
           { name: 'budget', label: 'Budget (KES)', placeholder: 'e.g. 3,500,000' },
         ]} /></div>
       </section>
+    <div className="wrap duty-bottom"><DutyCalculator /></div>
     </>
   );
 }

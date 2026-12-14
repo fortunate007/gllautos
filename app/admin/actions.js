@@ -44,7 +44,7 @@ export async function saveCar(fd) {
   const title = txt(fd, 'title');
   if (!title) redirect('/admin');
   const row = {
-    title, make: txt(fd, 'make'), model: txt(fd, 'model'), year: int(fd, 'year'), price: int(fd, 'price'), mileage: int(fd, 'mileage'),
+    title, make: txt(fd, 'make'), model: txt(fd, 'model'), year: int(fd, 'year'), price: int(fd, 'price'), deposit: int(fd, 'deposit'), monthly_installment: int(fd, 'monthly_installment'), installment_months: int(fd, 'installment_months'), cif: int(fd, 'cif'), mileage: int(fd, 'mileage'),
     engine_cc: int(fd, 'engine_cc'), seats: int(fd, 'seats'), color: txt(fd, 'color'), fuel: txt(fd, 'fuel'), transmission: txt(fd, 'transmission'),
     location: txt(fd, 'location'), type: txt(fd, 'type') || 'in_stock', status: txt(fd, 'status') || 'available',
     featured: fd.get('featured') === '1', description: txt(fd, 'description'), images,

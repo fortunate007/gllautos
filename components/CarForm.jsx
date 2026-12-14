@@ -49,6 +49,10 @@ export default function CarForm({ car }) {
         <label>Model<input name="model" defaultValue={v('model')} placeholder="Harrier" /></label>
         <label>Year<input name="year" inputMode="numeric" defaultValue={v('year')} /></label>
         <label>Price (KES)<input name="price" inputMode="numeric" defaultValue={v('price')} /></label>
+        <label>Deposit (KES, local stock; blank = automatic)<input name="deposit" inputMode="numeric" defaultValue={v('deposit')} /></label>
+        <label>Monthly installment (KES; blank = automatic)<input name="monthly_installment" inputMode="numeric" defaultValue={v('monthly_installment')} /></label>
+        <label>Number of months (blank = automatic)<input name="installment_months" inputMode="numeric" defaultValue={v('installment_months')} /></label>
+        <label>CIF value (KES, for the duty breakdown)<input name="cif" inputMode="numeric" defaultValue={v('cif')} /></label>
         <label>Mileage (km)<input name="mileage" inputMode="numeric" defaultValue={v('mileage')} /></label>
         <label>Engine size (cc)<input name="engine_cc" inputMode="numeric" defaultValue={v('engine_cc')} /></label>
         <label>Seats<input name="seats" inputMode="numeric" defaultValue={v('seats')} /></label>
