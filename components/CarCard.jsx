@@ -3,6 +3,7 @@ import Image from 'next/image';
 import FavButton from './FavButton';
 import { TYPES, fmtKES, waLink, carMsg } from '@/lib/config';
 import Financing from '@/components/Financing';
+import PriceBoxes from '@/components/PriceBoxes';
 
 export default function CarCard({ car: c, wa, fav = false }) {
   const sold = c.status === 'sold';
@@ -24,7 +25,7 @@ export default function CarCard({ car: c, wa, fav = false }) {
         {specs && <p className="specs">{specs}</p>}
         {c.description && <p className="cdesc">{c.description}</p>}
         <div className="cfoot">
-          <div className="cprices"><strong>{fmtKES(c.price)}</strong><Financing car={c} compact /></div>
+          <PriceBoxes car={c} compact />
           {sold ? <span className="btn sold-btn">Sold</span>
             : <a className="btn wa sm" href={waLink(wa, carMsg(c))} target="_blank" rel="noopener">Inquire on WhatsApp</a>}
         </div>

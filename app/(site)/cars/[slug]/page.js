@@ -7,6 +7,7 @@ import { getCar, getSimilar, getSettings } from '@/lib/db';
 import { fmtKES, waLink, carMsg, specRows, SITE_URL } from '@/lib/config';
 import CarBreakdown from '@/components/CarBreakdown';
 import Financing from '@/components/Financing';
+import PriceBoxes from '@/components/PriceBoxes';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -42,8 +43,7 @@ export default async function CarPage({ params }) {
         <div className="cinfo">
           {sold && <span className="soldflag">SOLD</span>}
           <h1>{c.title}</h1>
-          <div className="cprice">{fmtKES(c.price)}</div>
-          <Financing car={c} />
+          <PriceBoxes car={c} />
           <div className="sheet">{specRows(c).map(([l, v]) => <div className="row" key={l}><span>{l}</span><span>{v}</span></div>)}</div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '16px 0' }}>
             {!sold && <a className="btn wa" href={waLink(s.whatsapp, carMsg(c))} target="_blank" rel="noopener">Inquire on WhatsApp</a>}
