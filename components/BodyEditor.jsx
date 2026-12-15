@@ -25,11 +25,13 @@ export default function BodyEditor({ defaultValue = '' }) {
         <button type="button" className="mini" onClick={() => lineStart('## ')}>Header</button>
         <button type="button" className="mini" onClick={() => lineStart('### ')}>Smaller header</button>
         <button type="button" className="mini" onClick={() => lineStart('- ')}>Bullet</button>
+        <button type="button" className="mini" onClick={() => lineStart('> ')}>Pull quote</button>
         <button type="button" className="mini" onClick={() => wrapSel('**', '**')}>Bold</button>
       </div>
       <textarea id="post-body" ref={ref} name="body" rows={18} defaultValue={defaultValue} />
       <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>
-        Click in a line, then press Header or Bullet. Leave a blank line between paragraphs. A picture goes on its own line as ![](image-link).
+        Click in a line, then press a button. Leave a blank line between paragraphs. A picture goes on its own line as ![caption](image-link).
+        Headers automatically build the “In this article” list.
       </p>
     </div>
   );

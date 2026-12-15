@@ -1,3 +1,5 @@
+import { idMaker } from '@/lib/article';
+
 function inline(text, key) {
   return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).map((p, i) => {
     let m;
@@ -11,23 +13,31 @@ function inline(text, key) {
 }
 
 // Plain-text article format:
-//   ## Header        ### Smaller header        - bullet        **bold**        [text](link)        ![](image-link)
+//   ## Header    ### Smaller header    - bullet    > pull quote    **bold**    [text](link)    ![caption](image-link)
 export default function ArticleBody({ text }) {
+  const mk = idMaker();
   const out = [];
-  let para = [], list = [];
+  let para = [], list = [], quote = [];
   const flushPara = () => { if (para.length) { out.push(<p key={out.length}>{inline(para.join(' '), out.length)}</p>); para = []; } };
   const flushList = () => { if (list.length) { out.push(<ul key={out.length}>{list.map((t, i) => <li key={i}>{inline(t, `l${i}`)}</li>)}</ul>); list = []; } };
+  const flushQuote = () => { if (quote.length) { out.push(<blockquote key={out.length}>{inline(quote.join(' '), out.length)}</blockquote>); quote = []; } };
+  const flush = () => { flushPara(); flushList(); flushQuote(); };
   for (const raw of String(text || '').replace(/\r/g, '').split('\n')) {
     const line = raw.trim();
     let m;
-    if (!line) { flushPara(); flushList(); continue; }
-    if ((m = line.match(/^#{3,}\s+(.+)$/))) { flushPara(); flushList(); out.push(<h3 key={out.length}>{m[1]}</h3>); continue; }
-    if ((m = line.match(/^#{1,2}\s+(.+)$/))) { flushPara(); flushList(); out.push(<h2 key={out.length}>{m[1]}</h2>); continue; }
-    if ((m = line.match(/^[-*]\s+(.+)$/))) { flushPara(); list.push(m[1]); continue; }
-    if ((m = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)$/))) { flushPara(); flushList(); out.push(<img key={out.length} src={m[2]} alt={m[1]} loading="lazy" />); continue; }
-    flushList();
+    if (!line) { flush(); continue; }
+    if ((m = line.match(/^#{3,}\s+(.+)$/))) { flush(); out.push(<h3 id={mk(m[1])} key={out.length}>{m[1]}</h3>); continue; }
+    if ((m = line.match(/^#{1,2}\s+(.+)$/))) { flush(); out.push(<h2 id={mk(m[1])} key={out.length}>{m[1]}</h2>); continue; }
+    if ((m = line.match(/^>\s?(.*)$/))) { flushPara(); flushList(); quote.push(m[1]); continue; }
+    if ((m = line.match(/^[-*]\s+(.+)$/))) { flushPara(); flushQuote(); list.push(m[1]); continue; }
+    if ((m = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)$/))) {
+      flush();
+      out.push(<figure key={out.length}><img src={m[2]} alt={m[1]} loading="lazy" />{m[1] && <figcaption>{m[1]}</figcaption>}</figure>);
+      continue;
+    }
+    flushList(); flushQuote();
     para.push(line);
   }
-  flushPara(); flushList();
-  return <div className="blog-body">{out}</div>;
+  flush();
+  return <div className="bp-body">{out}</div>;
 }

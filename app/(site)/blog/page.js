@@ -5,24 +5,34 @@ export const metadata = { title: 'Blog', description: 'Car importing tips, news 
 
 export default async function Blog() {
   const posts = await getPosts();
+  const [first, ...rest] = posts;
   return (
     <>
-      <header className="blog-banner">
-        <div className="blog-banner-in wrap">
+      <header className="bl-hero">
+        <div className="bl-hero-in wrap">
+          <span className="bp-chip">Insights</span>
           <h1>The GLL Motors Blog</h1>
-          <p>Car importing tips, news and guides from our team.</p>
+          <p>Car importing tips, news and guides from our team. Click a headline to read the full article.</p>
         </div>
       </header>
-      <section className="wrap" style={{ padding: '28px 0 44px' }}>
+      <section className="wrap bl-wrap">
         {posts.length === 0 && <p className="muted">No posts yet. Check back soon.</p>}
-        <div className="blog-grid">
-          {posts.map((p) => (
-            <Link href={`/blog/${p.slug}`} className="blog-card" key={p.id}>
-              {p.cover ? <img src={p.cover} alt="" loading="lazy" /> : <span className="blog-ph" />}
-              <span className="blog-card-body">
-                <small>{new Date(p.created_at).toLocaleDateString('en-KE', { dateStyle: 'medium' })}</small>
+        {first && (
+          <Link href={`/blog/${first.slug}`} className="bl-feature">
+            <span className="bl-feature-img">{first.cover ? <img src={first.cover} alt="" /> : <span className="bl-ph" />}</span>
+            <span className="bl-feature-body">
+              <strong>{first.title}</strong>
+              <b className="bl-arrow">→</b>
+            </span>
+          </Link>
+        )}
+        <div className="bl-grid">
+          {rest.map((p) => (
+            <Link href={`/blog/${p.slug}`} className="bl-card" key={p.id}>
+              <span className="bl-card-img">{p.cover ? <img src={p.cover} alt="" loading="lazy" /> : <span className="bl-ph" />}</span>
+              <span className="bl-card-body">
                 <strong>{p.title}</strong>
-                {p.excerpt && <span>{p.excerpt}</span>}
+                <b className="bl-arrow">→</b>
               </span>
             </Link>
           ))}

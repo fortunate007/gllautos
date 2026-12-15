@@ -4,6 +4,7 @@ import FavButton from './FavButton';
 import { TYPES, fmtKES, waLink, carMsg } from '@/lib/config';
 import Financing from '@/components/Financing';
 import PriceBoxes from '@/components/PriceBoxes';
+import { financing } from '@/lib/finance';
 
 export default function CarCard({ car: c, wa, fav = false }) {
   const sold = c.status === 'sold';
@@ -17,6 +18,7 @@ export default function CarCard({ car: c, wa, fav = false }) {
             ? <Image src={c.images[0]} alt={c.title} fill sizes="(max-width:640px) 100vw,(max-width:1100px) 50vw,25vw" />
             : <span className="noimg">Photo coming soon</span>}
           {label && <span className={`plate${sold ? ' red' : ''}`}><b>KE</b>{label}</span>}
+          {financing(c) && <span className="fin-badge">✓ Financing available</span>}
         </Link>
         <FavButton id={c.id} initial={fav} />
       </div>
